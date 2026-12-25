@@ -1,0 +1,10 @@
+# Private keys, certificates and local secrets never go into Git
+*.key
+*.pem
+*.crt
+id_*
+*_rsa
+*_ed25519
+awx_demo*
+.env
+.vault_pass

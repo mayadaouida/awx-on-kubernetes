@@ -1,0 +1,4 @@
+Managed by AWX. Local changes are overwritten.
+Host: {{ ansible_facts['hostname'] }}
+System: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}
+Packages: {{ node_packages | join(', ') }}

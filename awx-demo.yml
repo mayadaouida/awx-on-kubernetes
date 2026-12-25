@@ -1,0 +1,25 @@
+---
+apiVersion: awx.ansible.com/v1beta1
+kind: AWX
+metadata:
+  name: awx-demo
+  namespace: ansible-awx
+spec:
+  # Web UI and REST API are exposed on a fixed node port.
+  # The reverse proxy in proxy/ forwards ports 80 and 443 to it.
+  service_type: NodePort
+  nodeport_port: 30080
+
+  # PostgreSQL runs as a non-root user and needs to own its data directory.
+  postgres_data_volume_init: true
+
+  # Only register the execution environment that matches this AWX version.
+  # The default list also has "latest", which is another large download.
+  ee_images:
+    - name: AWX EE (24.6.1)
+      image: quay.io/ansible/awx-ee:24.6.1
+
+  # Browser logins through the HTTPS proxy are rejected without this.
+  extra_settings:
+    - setting: CSRF_TRUSTED_ORIGINS
+      value: "['https://192.168.56.40', 'http://192.168.56.40']"

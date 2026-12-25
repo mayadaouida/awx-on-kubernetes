@@ -1,0 +1,50 @@
+---
+- name: Configure a managed node from AWX
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    node_packages:
+      - tree
+      - jq
+    report_dir: /opt/awx-managed
+
+  tasks:
+    - name: Check that the node is supported
+      ansible.builtin.assert:
+        that: ansible_facts['os_family'] == 'Debian'
+        fail_msg: This playbook supports Debian and Ubuntu nodes only.
+
+    - name: Install the base packages
+      ansible.builtin.apt:
+        name: "{{ node_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 86400
+        lock_timeout: 300
+
+    - name: Create the report directory
+      ansible.builtin.file:
+        path: "{{ report_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Write the node report
+      ansible.builtin.template:
+        src: templates/node-report.txt.j2
+        dest: "{{ report_dir }}/node-report.txt"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Read the node report back
+      ansible.builtin.slurp:
+        src: "{{ report_dir }}/node-report.txt"
+      register: node_report
+
+    - name: Show the node report
+      ansible.builtin.debug:
+        msg: "{{ (node_report.content | b64decode).splitlines() }}"
